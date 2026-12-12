@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strep A testing dashboard</title>
+<meta name="claude:search" content="A dashboard of Strep A tests, positive results and time to treatment across remote clinics in a synthetic trial. A menu on the left opens one topic at a time: overview, testing, positive results, treatment, follow-up, communities, symptoms, age groups, data table and notes. Each page has one big number, a plain-English summary and one chart. Plain white layout with a blue accent, like a public-health surveillance report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--ink2:light-dark(#55657a,#9fb0c4);--card:light-dark(#f5f7f9,#102236);--grid:light-dark(#e3e9ef,#22354a);--axis:light-dark(#b9c4cf,#3b4f66);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+h2{font-size:26px}h3{font-size:14px;font-family:inherit}
+p{margin:.4em 0}
+.muted{color:var(--ink2)}.small{font-size:13px}
+select,button{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:8px;min-height:40px;padding:6px 10px}
+button{cursor:pointer}
+select:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
+#side{background:var(--card);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+#side .brand{font:600 20px/1.2 Outfit,Inter,sans-serif;padding:0 10px 10px}
+#side .grp{font-size:13px;color:var(--ink2);padding:12px 10px 3px}
+#side a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+#side a:hover{background:var(--grid)}
+#side a[aria-current=page]{background:var(--ink);color:var(--bg);font-weight:600}
+main{padding:14px max(2.2vw,16px) 10px;max-width:1240px;width:100%}
+@media(max-width:819px){#app{display:block}#side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:4px;border-bottom:1px solid var(--grid)}#side .grp{display:none}#side .brand{padding:0 8px 0 4px;font-size:16px;flex:none}#side a{flex:none;white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="app">
+<nav id="side" aria-label="Sections">
+  <div class="brand">Strep A testing</div>
+  <div class="grp">Summary</div>
+  <a href="#overview">Overview</a>
+  <div class="grp">Trends over time</div>
+  <a href="#testing">Testing</a>
+  <a href="#positive">Positive results</a>
+  <a href="#treatment">Treatment</a>
+  <a href="#follow-up">Follow-up</a>
+  <div class="grp">Who and where</div>
+  <a href="#communities">Communities</a>
+  <a href="#symptoms">Symptoms</a>
+  <a href="#ages">Age groups</a>
+  <div class="grp">Details</div>
+  <a href="#table">Data table</a>
+  <a href="#about">About the numbers</a>
+</nav>
+<main>
+
+<style>
+#bar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+#filters,#more{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+#more{margin-top:8px}#more[hidden]{display:none}
+label{display:grid;font-size:13px;color:var(--ink2);gap:2px;flex:1 1 150px}
+#filters label{flex:1 1 170px}
+#where{font:600 17px/1.2 Outfit,Inter,sans-serif}
+#status{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:10px;padding:8px 12px;background:var(--card);border-radius:10px}
+#status b{font-weight:600}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-weight:600;border-radius:999px;padding:2px 10px 2px 4px;font-size:14px;white-space:nowrap}
+.lvl i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 12px/1 Inter,sans-serif;font-style:normal;color:#fff}
+.lvl.act{background:light-dark(#fde3e3,#4a1717)}.lvl.act i{background:var(--crit)}
+.lvl.watch{background:light-dark(#fff1cc,#4a3a0a)}.lvl.watch i{background:var(--warn);color:#0b0b0b}
+.lvl.ok{background:light-dark(#dcf5df,#0f3a17)}.lvl.ok i{background:var(--good)}
+</style>
+<div id="bar">
+  <div><div id="where"></div><div id="sub" class="muted small"></div></div>
+  <div id="filters">
+    <label>Region<select id="f-r"></select></label>
+    <label>Community<select id="f-c"></select></label>
+    <button id="f-more" type="button" aria-expanded="false" aria-controls="more">More filters</button>
+    <button id="f-reset" type="button">Reset</button>
+  </div>
+</div>
+<div id="more" hidden>
+  <label>Test type<select id="f-ty"></select></label>
+  <label>Age group<select id="f-ag"></select></label>
+  <label>Presentation<select id="f-dx"></select></label>
+  <label>Time step<select id="f-g"><option value="M">Month</option><option value="Q">Quarter</option></select></label>
+</div>
+<div id="status" aria-live="polite"></div>
+
+<style>
+.page{margin-top:16px}.page[hidden]{display:none}
+.lead{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;margin:8px 0 10px}
+.big b{display:block;font:600 46px/1 Outfit,Inter,sans-serif}
+.big span{font-size:14px;color:var(--ink2)}
+.say{font-size:17px;max-width:62ch;flex:1 1 320px}
+.say p{margin:.25em 0}
+.hint{margin:6px 0 0}
+.chart{width:100%;height:300px;display:block;overflow:visible}
+.chart text{font:12px Inter,system-ui,sans-serif;fill:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--ink2);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--k);margin-right:6px;vertical-align:-1px}
+.legend span.ln::before{height:3px;border-radius:2px;vertical-align:3px}
+.body{overflow:auto}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:12px}
+.card{display:flex;flex-direction:column;gap:2px;background:var(--card);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.card:hover{background:var(--grid)}
+.card .lab{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card b{font:600 38px/1.1 Outfit,Inter,sans-serif;margin-top:6px}
+.card .unit{font-size:13px;color:var(--ink2)}
+.card .txt{margin-top:6px;flex:1}
+.card .go{font-size:13px;color:var(--a);margin-top:8px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;max-width:280px;z-index:20;opacity:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px;position:sticky;top:0;background:var(--bg)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+#comm-table tbody tr{cursor:pointer}#comm-table tbody tr:hover{background:var(--card)}
+.why{font-size:13px;color:var(--ink2);display:block}
+@media(max-width:600px){.wide{display:none}}
+.hb{display:grid;gap:6px;margin:6px 0 10px;max-width:760px}
+.hb .row{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:14px}
+.hb .trk{position:relative;height:18px}
+.hb .bar{position:absolute;left:0;top:3px;height:12px;border-radius:0 4px 4px 0;background:var(--a)}
+.hb .ci{position:absolute;top:8px;height:2px;background:var(--ink)}
+.hb .ci::before,.hb .ci::after{content:"";position:absolute;top:-3px;width:2px;height:8px;background:var(--ink)}
+.hb .ci::before{left:0}.hb .ci::after{right:0}
+.hb .ref{position:absolute;top:-2px;bottom:-2px;border-left:1.5px dashed var(--ink2)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums}
+.hb .grp{font-size:13px;color:var(--ink2);margin-top:4px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px;margin-top:12px}
+dl{display:grid;grid-template-columns:minmax(100px,170px) minmax(0,1fr);gap:8px 16px;margin:8px 0;max-width:900px}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+#dq{margin:6px 0;padding-left:0;list-style:none;max-width:900px}#dq li{margin:.4em 0}
+#foot{margin-top:10px}
+</style>
+
+<section class="page" id="pg-overview"><h2>Overview</h2>
+  <p class="muted" id="ov-note"></p>
+  <div id="cards"></div></section>
+
+<section class="page" id="pg-testing" hidden><h2>Testing</h2>
+  <div class="lead"><div class="big"><b id="big-testing"></b><span>tests in the last 13 weeks</span></div><div class="say" id="say-testing"></div></div>
+  <svg class="chart fit" id="ch-tests" role="img" aria-label="Tests over time"></svg>
+  <div class="legend"><span style="--k:var(--a)">Point-of-care test</span><span style="--k:var(--b)">Lab culture</span></div>
+  <p class="muted small hint">Each bar is one time step. A pale bar is a period that has not finished.</p></section>
+
+<section class="page" id="pg-positive" hidden><h2>Positive results</h2>
+  <div class="lead"><div class="big"><b id="big-positive"></b><span>of swabs found Strep A</span></div><div class="say" id="say-positive"></div></div>
+  <svg class="chart fit" id="ch-pos" role="img" aria-label="Positive results over time"></svg>
+  <p class="muted small hint">The shaded band shows how sure the number is: wider means fewer tests and less certainty. Dashed line = average for the whole period.</p></section>
+
+<section class="page" id="pg-treatment" hidden><h2>Treatment</h2>
+  <div class="lead"><div class="big"><b id="big-treatment"></b><span>of positive people treated the same day</span></div><div class="say" id="say-treatment"></div></div>
+  <svg class="chart fit" id="ch-same" role="img" aria-label="Same-day treatment over time"></svg>
+  <div class="legend"><span class="ln" style="--k:var(--a)">Point-of-care test</span><span class="ln" style="--k:var(--b)">Lab culture</span></div>
+  <p class="muted small hint">Share of positive people treated on the day of their visit.</p></section>
+
+<section class="page" id="pg-follow-up" hidden><h2>Follow-up</h2>
+  <div class="lead"><div class="big"><b id="big-follow-up"></b><span>positive people with no treatment recorded</span></div><div class="say" id="say-follow-up"></div></div>
+  <svg class="chart fit" id="ch-untr" role="img" aria-label="Positives with no treatment over time"></svg>
+  <p class="muted small hint">Number of positive people with no treatment on file, by time step.</p></section>
+
+<section class="page" id="pg-communities" hidden><h2>Communities</h2>
+  <div class="lead"><div class="big"><b id="big-communities"></b><span>communities to look at</span></div><div class="say" id="say-communities"></div></div>
+  <p><button id="comm-all" type="button"></button></p>
+  <div class="body fit"><table id="comm-table"><thead><tr><th>Community</th><th>Status</th><th class="n">Tests</th><th class="n wide">Positive</th><th class="n wide">Same day</th><th class="n">No treatment</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted small hint">Last 13 weeks. Select a community to see its own overview.</p></section>
+
+<section class="page" id="pg-symptoms" hidden><h2>Symptoms</h2>
+  <div class="lead"><div class="big"><b id="big-symptoms"></b><span>of all swabs found Strep A</span></div><div class="say" id="say-sym"></div></div>
+  <div class="hb" id="hb-sym"></div>
+  <p class="muted small hint">Each bar: the chance a test is positive for people with that sign. Dashed line = all tests. Small black mark = likely range.</p></section>
+
+<section class="page" id="pg-ages" hidden><h2>Age groups</h2>
+  <div class="say" id="say-age" style="margin-top:8px"></div>
+  <div class="mini">
+    <div><h3>Chance a test is positive</h3><div class="hb" id="hb-age-pos"></div></div>
+    <div><h3>Tests per 1,000 people a year</h3><div class="hb" id="hb-age-cov"></div></div>
+    <div><h3>Rheumatic fever per 100,000 people a year, before the trial</h3><div class="hb" id="hb-age-arf"></div></div>
+  </div>
+  <p class="muted small hint" id="age-note"></p></section>
+
+<section class="page" id="pg-table" hidden><h2>Data table</h2>
+  <p class="muted">The numbers behind the charts, for the place and filters chosen above.</p>
+  <div class="body fit"><table id="nums"><thead></thead><tbody></tbody></table></div></section>
+
+<section class="page" id="pg-about" hidden><h2>About the numbers</h2>
+  <dl>
+    <dt>Last 13 weeks</dt><dd id="def-win"></dd>
+    <dt>Test</dt><dd>One swab from one clinic visit. A re-run on the analyser is still one test.</dd>
+    <dt>Point-of-care test</dt><dd>A test run on an analyser in the clinic, with a result in under two hours. Lab culture is sent away and takes days.</dd>
+    <dt>Positive</dt><dd>Share of tests with a result that found Strep A.</dd>
+    <dt>Treated same day</dt><dd>Positive people treated on the day of the visit. Treatment has a date only, so this is in whole days.</dd>
+    <dt>No treatment</dt><dd>Positive people with no treatment on file. Each one needs follow-up.</dd>
+    <dt>"No real change"</dt><dd>The difference is small enough to be normal ups and downs. The last 13 weeks are compared with the 12 months before. Tests are compared with the same weeks last year, because testing is seasonal.</dd>
+    <dt>Status</dt><dd id="def-urg"></dd>
+    <dt>Limits</dt><dd id="limit"></dd>
+  </dl>
+  <h3>Data quality</h3><ul id="dq"></ul>
+  <p class="muted small">All data is synthetic. Regions and communities are invented. Every figure is calculated from the trial files.</p></section>
+
+<p id="foot" class="muted small"></p>
+</main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>const DATA=/*__DATA__*/null;</script>
+<script id="calc">
+/*CALC_START*/
+var C = (function () {
+  "use strict";
+  var D = DATA, T = D.tests, N = T.d.length;
+  // ALPHA: the conventional 5% error rate, used twice: per check (Watch) and as the
+  // network-wide false discovery rate (Act now). Z: 1.96 for a 95% range.
+  var DAY = 86400000, WINDOW_DAYS = 91, ALPHA = 0.05, Z = 1.96, GRID = 10000;
+  var toMs = function (s) { return Date.parse(s + "T00:00:00Z"); };
+  var fromMs = function (ms) { return new Date(ms).toISOString().slice(0, 10); };
+  var addDays = function (s, n) { return fromMs(toMs(s) + n * DAY); };
+  var addYears = function (s, n) { var d = new Date(toMs(s)); d.setUTCFullYear(d.getUTCFullYear() + n); return fromMs(+d); };
+  var days = function (a, b) { return Math.round((toMs(b) - toMs(a)) / DAY) + 1; };
+
+  function lgamma(z) {
+    var c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+      12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+    z -= 1; var x = c[0];
+    for (var i = 1; i < 9; i++) x += c[i] / (z + i);
+    var t = z + 7.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+  // Beta density on a midpoint grid, normalised numerically.
+  function betaW(a, b) {
+    var w = new Float64Array(GRID), lb = lgamma(a) + lgamma(b) - lgamma(a + b), mx = -Infinity, s = 0, i, x;
+    for (i = 0; i < GRID; i++) { x = (i + 0.5) / GRID; w[i] = (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) - lb; if (w[i] > mx) mx = w[i]; }
+    for (i = 0; i < GRID; i++) { w[i] = Math.exp(w[i] - mx); s += w[i]; }
+    for (i = 0; i < GRID; i++) w[i] /= s;
+    return w;
+  }
+  // P(X > Y), X ~ Beta(a1,b1), Y ~ Beta(a2,b2)
+  function pGreater(a1, b1, a2, b2) {
+    var wx = betaW(a1, b1), wy = betaW(a2, b2), cy = 0, p = 0;
+    for (var i = 0; i < GRID; i++) { p += wx[i] * (cy + wy[i] / 2); cy += wy[i]; }
+    return Math.min(1, Math.max(0, p));
+  }
+  function betaCdf(x, a, b) {
+    var w = betaW(a, b), s = 0, k = x * GRID;
+    for (var i = 0; i < GRID; i++) { if (i + 1 <= k) s += w[i]; else { if (i < k) s += w[i] * (k - i); break; } }
+    return s;
+  }
+  function wilson(k, n) {
+    if (!n) return [null, null];
+    var p = k / n, d = 1 + Z * Z / n, c = (p + Z * Z / (2 * n)) / d, h = Z * Math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / d;
+    return [Math.max(0, c - h), Math.min(1, c + h)];
+  }
+
+  function select(sel) {
+    var out = [], cm = D.communities;
+    for (var i = 0; i < N; i++) {
+      if (sel.c != null && T.c[i] !== sel.c) continue;
+      if (sel.r != null && cm[T.c[i]].r !== sel.r) continue;
+      if (sel.ty != null && T.ty[i] !== sel.ty) continue;
+      if (sel.ag != null && T.ag[i] !== sel.ag) continue;
+      if (sel.dx != null && T.dx[i] !== sel.dx) continue;
+      out.push(i);
+    }
+    return out;
+  }
+  function agg() { return { n: 0, nP: 0, nL: 0, res: 0, pos: 0, unres: 0, posP: 0, sameP: 0, posL: 0, sameL: 0, same: 0, w2: 0, untr: 0, tatP: [], tatL: [] }; }
+  function add(a, i) {
+    a.n++;
+    var poct = T.ty[i] === 0;
+    if (poct) { a.nP++; a.tatP.push(T.tat[i]); } else { a.nL++; a.tatL.push(T.tat[i]); }
+    if (T.fr[i] === 2) { a.unres++; return; }
+    a.res++;
+    if (T.fr[i] !== 1) return;
+    a.pos++;
+    var dt = T.dt[i];
+    if (poct) a.posP++; else a.posL++;
+    if (dt === 0) { a.same++; if (poct) a.sameP++; else a.sameL++; }
+    if (dt >= 0 && dt <= 2) a.w2++;
+    if (dt < 0) a.untr++;
+  }
+  function median(xs) { if (!xs.length) return null; var s = xs.slice().sort(function (a, b) { return a - b; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+  function periodKey(d, g) { return g === "Q" ? d.slice(0, 4) + "-Q" + (Math.floor((+d.slice(5, 7) - 1) / 3) + 1) : d.slice(0, 7); }
+  function periodEnd(k) {
+    var y = +k.slice(0, 4), m = k[5] === "Q" ? +k[6] * 3 : +k.slice(5, 7);
+    return fromMs(Date.UTC(y, m, 1) - DAY);
+  }
+  function periods(g) {
+    var first = T.d[0], ks = [], d = first.slice(0, 8) + "01";
+    while (d <= D.asOf) { var k = periodKey(d, g); if (ks[ks.length - 1] !== k) ks.push(k); d = addDays(periodEnd(periodKey(d, "M")), 1); }
+    return ks;
+  }
+  function series(idx, g) {
+    var ks = periods(g), at = {}, rows = ks.map(function (k, j) { at[k] = j; var a = agg(); a.key = k; a.end = periodEnd(k); a.partial = a.end > D.asOf; return a; });
+    idx.forEach(function (i) { add(rows[at[periodKey(T.d[i], g)]], i); });
+    return rows;
+  }
+
+  function windows(idx) {
+    var rEnd = D.asOf, rStart = addDays(rEnd, -(WINDOW_DAYS - 1));
+    var pEnd = addDays(rStart, -1), pStart = addDays(rStart, -365);
+    var lStart = addYears(rStart, -1), lEnd = addYears(rEnd, -1);
+    var w = { recent: agg(), prev: agg(), last: agg(), dates: { rStart: rStart, rEnd: rEnd, pStart: pStart, pEnd: pEnd, lStart: lStart, lEnd: lEnd } };
+    idx.forEach(function (i) {
+      var d = T.d[i];
+      if (d >= rStart && d <= rEnd) add(w.recent, i);
+      if (d >= pStart && d <= pEnd) add(w.prev, i);
+      if (d >= lStart && d <= lEnd) add(w.last, i);
+    });
+    return w;
+  }
+
+  // Analyser silence for one community: chance of a gap this long at its usual pace.
+  function silence(c) {
+    var rs = D.runs[c], cm = D.communities[c];
+    if (!rs || !rs.length || !cm.start || cm.start > D.asOf) return null;
+    var from = addDays(D.asOf, -364); if (cm.start > from) from = cm.start;
+    var n = rs.filter(function (d) { return d >= from && d <= D.asOf; }).length, expo = days(from, D.asOf);
+    var last = rs[rs.length - 1], gap = days(last, D.asOf) - 1;
+    if (!n) return { last: last, gap: gap, perWeek: 0, pChance: null };
+    var lam = n / expo;
+    return { last: last, gap: gap, perWeek: lam * 7, pChance: Math.exp(-lam * gap) };
+  }
+
+  // Each signal: p = posterior probability (Jeffreys prior) that things got worse;
+  // pv = chance of seeing this if nothing changed (1 - p; exact Poisson tail for analyser silence).
+  function signals(w, c) {
+    var s = [], R = w.recent, P = w.prev, L = w.last, dd = w.dates;
+    if (R.n + L.n > 0) {
+      var e1 = days(dd.rStart, dd.rEnd), e2 = days(dd.lStart, dd.lEnd);
+      s.push({ key: "vol", p: betaCdf(e1 / (e1 + e2), R.n + 0.5, L.n + 0.5), label: "testing is down on the same weeks last year", better: "testing is up on the same weeks last year" });
+    }
+    if (R.res && P.res) s.push({ key: "pos", p: pGreater(R.pos + .5, R.res - R.pos + .5, P.pos + .5, P.res - P.pos + .5), label: "positivity has risen", better: "positivity has fallen" });
+    if (R.pos && P.pos) {
+      s.push({ key: "same", p: pGreater(P.same + .5, P.pos - P.same + .5, R.same + .5, R.pos - R.same + .5), label: "fewer positives are being treated the same day", better: "more positives are being treated the same day" });
+      s.push({ key: "untr", p: pGreater(R.untr + .5, R.pos - R.untr + .5, P.untr + .5, P.pos - P.untr + .5), label: "more positives have no treatment recorded", better: "fewer positives have no treatment recorded" });
+    }
+    if (c != null) { var z = silence(c); if (z && z.pChance != null) s.push({ key: "sil", p: 1 - z.pChance, label: "the analyser has gone quiet", z: z }); }
+    s.forEach(function (x) { x.pv = x.key === "sil" ? x.z.pChance : 1 - x.p; });
+    return s;
+  }
+  // Benjamini-Hochberg q-values over one family of signals (all checks made at once).
+  function bh(list) {
+    var s = list.slice().sort(function (a, b) { return a.pv - b.pv; }), m = s.length, run = 1;
+    for (var i = m - 1; i >= 0; i--) { run = Math.min(run, s[i].pv * m / (i + 1)); s[i].q = run; }
+    return m;
+  }
+  function classify(sigs) {
+    sigs.forEach(function (x) { x.level = x.q <= ALPHA ? "act" : x.pv <= ALPHA ? "watch" : "ok"; });
+    sigs.sort(function (a, b) { return a.pv - b.pv; });
+  }
+  function urgency(sig) { return sig.some(function (x) { return x.level === "act"; }) ? "act" : sig.some(function (x) { return x.level === "watch"; }) ? "watch" : "ok"; }
+  // One family = every check on every community, for the current test type / age / presentation filters.
+  function network(sel) {
+    var rows = D.communities.map(function (c, i) {
+      var w = windows(select({ r: null, c: i, ty: sel.ty, ag: sel.ag, dx: sel.dx }));
+      return { i: i, w: w, s: signals(w, i) };
+    });
+    var all = []; rows.forEach(function (r) { all.push.apply(all, r.s); });
+    var m = bh(all);
+    rows.forEach(function (r) { classify(r.s); r.lv = urgency(r.s); });
+    return { rows: rows, m: m };
+  }
+  function own(sigs) { var m = bh(sigs); classify(sigs); return m; }
+  // Smallest positivity in the recent window that reaches Watch / Act now (as the only signal),
+  // for a community with n recent tests and nPrev previous tests at rate base.
+  function detectable(n, nPrev, base, m) {
+    var kp = Math.round(nPrev * base), out = { watch: null, act: null };
+    for (var k = 0; k <= n; k++) {
+      var pv = 1 - pGreater(k + .5, n - k + .5, kp + .5, nPrev - kp + .5);
+      if (out.watch == null && pv <= ALPHA) out.watch = k / n;
+      if (out.act == null && pv <= ALPHA / m) { out.act = k / n; break; }
+    }
+    return out;
+  }
+
+  function groupRate(idx, groups) {   // groups: [{name, test(i)}] -> positivity with Wilson range
+    return groups.map(function (g) {
+      var k = 0, n = 0;
+      idx.forEach(function (i) { if (T.fr[i] === 2 || !g.test(i)) return; n++; if (T.fr[i] === 1) k++; });
+      var ci = wilson(k, n);
+      return { name: g.name, k: k, n: n, p: n ? k / n : null, lo: ci[0], hi: ci[1] };
+    });
+  }
+  function coverage(regs, idx) {   // tests per 1,000 Indigenous people per year, by age band, trial period
+    var first = T.d[0], nb = D.bands.length, num = new Array(nb).fill(0), py = new Array(nb).fill(0), rs = {};
+    regs.forEach(function (r) { rs[r] = 1; });
+    idx.forEach(function (i) { if (rs[D.communities[T.c[i]].r]) num[T.ag[i]]++; });
+    for (var y = +first.slice(0, 4); y <= +D.asOf.slice(0, 4); y++) {
+      var a = String(y) + "-01-01" < first ? first : y + "-01-01", b = y + "-12-31" > D.asOf ? D.asOf : y + "-12-31";
+      var frac = days(a, b) / days(y + "-01-01", y + "-12-31");
+      regs.forEach(function (r) { var p = (D.pop[r] || {})[y]; if (p) for (var j = 0; j < nb; j++) py[j] += p[j] * frac; });
+    }
+    return D.bands.map(function (b, j) { return { name: b, n: num[j], py: py[j], rate: py[j] ? num[j] / py[j] * 1000 : null }; });
+  }
+  function arfRates(regs) {
+    var nb = D.bands.length, ep = new Array(nb).fill(0), py = new Array(nb).fill(0);
+    regs.forEach(function (r) {
+      var e = D.arf.episodes[r]; if (e) for (var j = 0; j < nb; j++) ep[j] += e[j];
+      for (var y = +D.arf.years[0]; y <= +D.arf.years[1]; y++) { var p = (D.pop[r] || {})[y]; if (p) for (var k = 0; k < nb; k++) py[k] += p[k]; }
+    });
+    return D.bands.map(function (b, j) { return { name: b, n: ep[j], py: py[j], rate: py[j] ? ep[j] / py[j] * 1e5 : null }; });
+  }
+
+  return { WINDOW_DAYS: WINDOW_DAYS, ALPHA: ALPHA, select: select, series: series, windows: windows, signals: signals,
+    urgency: urgency, silence: silence, network: network, own: own, bh: bh, detectable: detectable, wilson: wilson, pGreater: pGreater, betaCdf: betaCdf, groupRate: groupRate,
+    coverage: coverage, arfRates: arfRates, median: median, agg: agg, add: add, addDays: addDays, days: days };
+})();
+/*CALC_END*/
+</script>
+
+<script>
+{
+  const D = DATA, T = D.tests, $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const pct = (x, dp = 0) => x == null ? "–" : (x * 100).toFixed(dp) + "%";
+  const num = x => x == null ? "–" : Math.round(x).toLocaleString("en-AU");
+  const ratio = (k, n) => n ? k / n : null;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fdate = s => +s.slice(8, 10) + " " + MON[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
+  const plabel = k => k[5] === "Q" ? k.slice(5) + " " + k.slice(0, 4) : MON[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
+  const LV = { act: ["act", "!", "Act now"], watch: ["watch", "?", "Watch"], ok: ["ok", "✓", "On track"] };
+  const lvl = l => `<span class="lvl ${LV[l][0]}"><i aria-hidden="true">${LV[l][1]}</i>${LV[l][2]}</span>`;
+  const sure = p => Math.min(99, Math.floor(p * 100)) + "% sure";
+  const SHORT = { vol: ["Testing down", "Testing up", "Testing steady"], pos: ["More positive results", "Fewer positive results", "Positive results steady"], same: ["Same-day treatment down", "Same-day treatment up", "Same-day treatment steady"] };
+  const WHY = { vol: "fewer tests", pos: "more positives", same: "slower treatment", untr: "more untreated positives", sil: "analyser quiet" };
+
+  // ---------- pages (left menu)
+  const PAGES = ["overview", "testing", "positive", "treatment", "follow-up", "communities", "symptoms", "ages", "table", "about"];
+  let page = "overview";
+  function route() {
+    const h = location.hash.slice(1); page = PAGES.includes(h) ? h : "overview";
+    PAGES.forEach(p => { $("#pg-" + p).hidden = p !== page; });
+    document.querySelectorAll("#side a").forEach(a => { if (a.getAttribute("href") === "#" + page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    render(); scrollTo(0, 0);
+  }
+  function fit() {   // size the page's chart or table to the space left on screen
+    const el = $("#pg-" + page + " .fit"); if (!el) return;
+    let after = 0, n = el.nextElementSibling; while (n) { after += n.offsetHeight + 8; n = n.nextElementSibling; }
+    const top = el.getBoundingClientRect().top + scrollY;
+    const h = Math.max(240, Math.min(640, innerHeight - top - after - $("#foot").offsetHeight - 30));
+    if (el instanceof SVGElement) el.style.height = h + "px"; else el.style.maxHeight = innerWidth >= 820 ? h + "px" : "none";
+  }
+
+  // ---------- filters
+  const sel = { r: null, c: null, ty: null, ag: null, dx: null, g: "M" };
+  const opt = (v, t) => `<option value="${v}">${esc(t)}</option>`;
+  $("#f-r").innerHTML = opt("", "All regions") + D.regions.map((r, i) => opt(i, `${r.name} (${r.jur})`)).join("");
+  $("#f-ty").innerHTML = opt("", "All tests") + D.types.map((t, i) => opt(i, t === "PoCT" ? "Point-of-care test" : t)).join("");
+  $("#f-ag").innerHTML = opt("", "All ages") + D.bands.map((b, i) => opt(i, b)).join("");
+  $("#f-dx").innerHTML = opt("", "All presentations") + D.dx.map((d, i) => opt(i, d.replace("GAS ", "Strep A "))).join("");
+  function fillCommunities() {
+    const list = D.communities.map((c, i) => [c, i]).filter(([c]) => sel.r == null || c.r === sel.r).sort((a, b) => a[0].name.localeCompare(b[0].name));
+    $("#f-c").innerHTML = opt("", "All communities") + list.map(([c, i]) => opt(i, c.name)).join("");
+    $("#f-c").value = sel.c == null ? "" : sel.c;
+  }
+  const val = id => $(id).value === "" ? null : +$(id).value;
+  const moreLabel = () => { const n = (sel.ty != null) + (sel.ag != null) + (sel.dx != null) + (sel.g === "Q"); $("#f-more").textContent = "More filters" + (n ? ` (${n})` : ""); };
+  const go = () => { moreLabel(); render(); };
+  $("#f-r").onchange = () => { sel.r = val("#f-r"); if (sel.c != null && D.communities[sel.c].r !== sel.r && sel.r != null) sel.c = null; fillCommunities(); go(); };
+  $("#f-c").onchange = () => { sel.c = val("#f-c"); if (sel.c != null) { sel.r = D.communities[sel.c].r; $("#f-r").value = sel.r; fillCommunities(); } go(); };
+  ["ty", "ag", "dx"].forEach(k => $("#f-" + k).onchange = () => { sel[k] = val("#f-" + k); go(); });
+  $("#f-g").onchange = () => { sel.g = $("#f-g").value; go(); };
+  $("#f-more").onclick = () => { const m = $("#more"); m.hidden = !m.hidden; $("#f-more").setAttribute("aria-expanded", String(!m.hidden)); render(); };
+  $("#f-reset").onclick = () => { Object.assign(sel, { r: null, c: null, ty: null, ag: null, dx: null, g: "M" }); ["#f-r", "#f-ty", "#f-ag", "#f-dx"].forEach(s => $(s).value = ""); $("#f-g").value = "M"; fillCommunities(); go(); };
+  fillCommunities();
+
+  const placeName = () => sel.c != null ? D.communities[sel.c].name : sel.r != null ? D.regions[sel.r].name : "All communities";
+  const subset = () => [sel.ty != null ? (D.types[sel.ty] === "PoCT" ? "point-of-care tests" : "lab culture tests") : "", sel.ag != null ? "age " + D.bands[sel.ag] : "", sel.dx != null ? D.dx[sel.dx].replace("GAS ", "Strep A ").toLowerCase() : ""].filter(Boolean).join(", ");
+
+  // ---------- tooltip
+  const tip = $("#tip");
+  const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px"; };
+  const hideTip = () => { tip.style.opacity = 0; };
+
+  // ---------- SVG charts
+  const NS = "http://www.w3.org/2000/svg";
+  function frame(svg, rows, sc, yFmt) {
+    const yMax = sc.mx, ticks = Math.round(sc.mx / sc.st);
+    const W = svg.clientWidth || 480, H = svg.clientHeight || 250, m = { l: 44, r: 10, t: 10, b: 26 };
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = rows.length, bw = iw / n;
+    const x = j => m.l + bw * (j + 0.5), y = v => m.t + ih - (v / yMax) * ih;
+    let s = "";
+    for (let t = 0; t <= ticks; t++) { const v = yMax * t / ticks, yy = y(v); s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(${t ? "--grid" : "--axis"})" stroke-width="1"/><text x="${m.l - 6}" y="${yy + 4}" text-anchor="end">${yFmt(v)}</text>`; }
+    const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 72))));
+    // always label the last period; drop a regular label that would run into it
+    rows.forEach((r, j) => { if (j === n - 1 || (j % step === 0 && (n - 1 - j) * bw >= 84)) s += `<text x="${j === n - 1 ? W - m.r + 6 : x(j)}" y="${H - 7}" text-anchor="${j === n - 1 ? "end" : "middle"}">${esc(plabel(r.key))}${r.partial ? "*" : ""}</text>`; });
+    return { W, H, m, iw, ih, bw, x, y, s };
+  }
+  function niceScale(v, pctScale) {   // round axis maximum and tick step
+    if (pctScale) { const mx = Math.min(1, Math.max(0.2, Math.ceil(v * 10) / 10)), st = mx <= 0.4 ? 0.1 : 0.2; return { mx: Math.min(1, Math.ceil(mx / st - 1e-9) * st), st }; }
+    if (v <= 0) return { mx: 4, st: 1 };
+    const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, st = Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p);
+    return { mx: Math.ceil(v / st) * st, st };
+  }
+  function hover(svg, f, rows, html) {
+    const ov = document.createElementNS(NS, "rect");
+    ov.setAttribute("x", f.m.l); ov.setAttribute("y", f.m.t); ov.setAttribute("width", f.iw); ov.setAttribute("height", f.ih); ov.setAttribute("fill", "transparent");
+    const ch = document.createElementNS(NS, "line"); ch.setAttribute("y1", f.m.t); ch.setAttribute("y2", f.m.t + f.ih); ch.setAttribute("stroke", "var(--ink2)"); ch.setAttribute("stroke-width", "1"); ch.style.opacity = 0;
+    svg.appendChild(ch); svg.appendChild(ov);
+    ov.onpointermove = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (f.W / r.width); const j = Math.max(0, Math.min(rows.length - 1, Math.floor((px - f.m.l) / f.bw))); ch.setAttribute("x1", f.x(j)); ch.setAttribute("x2", f.x(j)); ch.style.opacity = 1; showTip(e, `<b>${esc(plabel(rows[j].key))}${rows[j].partial ? " (to " + esc(fdate(D.asOf)) + ")" : ""}</b><br>` + html(rows[j])); };
+    ov.onpointerleave = () => { ch.style.opacity = 0; hideTip(); };
+  }
+  function marker(f, rows) {
+    if (sel.c == null) return "";
+    const st = D.communities[sel.c].start; if (!st) return "";
+    const j = rows.findIndex(r => r.key === (sel.g === "Q" ? st.slice(0, 4) + "-Q" + (Math.floor((+st.slice(5, 7) - 1) / 3) + 1) : st.slice(0, 7)));
+    if (j < 0) return "";
+    const xx = f.x(j) - f.bw / 2;
+    return `<line x1="${xx}" x2="${xx}" y1="${f.m.t}" y2="${f.m.t + f.ih}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${xx + 4}" y="${f.m.t + 12}">Point-of-care testing starts</text>`;
+  }
+  function columns(svg, rows, stacks, tipHtml) {
+    const sc = niceScale(Math.max(1, ...rows.map(r => stacks.reduce((s, k) => s + k.v(r), 0))));
+    const f = frame(svg, rows, sc, v => num(v));
+    const w = Math.min(24, Math.max(2, f.bw - 2));
+    let s = f.s;
+    rows.forEach((r, j) => {
+      let base = 0;
+      stacks.forEach((k, si) => {
+        const v = k.v(r); if (!v) return;
+        const y0 = f.y(base), y1 = f.y(base + v), top = stacks.slice(si + 1).every(q => !q.v(r));
+        const hgt = Math.max(0, y0 - y1 - (base ? 2 : 0)), rr = top ? Math.min(4, w / 2, hgt) : 0, x0 = f.x(j) - w / 2, yb = y0 - (base ? 2 : 0);
+        s += `<path d="M${x0},${yb}V${yb - hgt + rr}Q${x0},${yb - hgt} ${x0 + rr},${yb - hgt}H${x0 + w - rr}Q${x0 + w},${yb - hgt} ${x0 + w},${yb - hgt + rr}V${yb}Z" fill="var(${k.col})" opacity="${r.partial ? 0.45 : 1}"/>`;
+        base += v;
+      });
+    });
+    svg.innerHTML = s + marker(f, rows);
+    hover(svg, f, rows, tipHtml);
+  }
+  function lines(svg, rows, ls, tipHtml) {
+    const all = ls.flatMap(l => rows.map(r => l.hi ? l.hi(r) : l.v(r))).filter(v => v != null);
+    const sc = niceScale(Math.max(0.05, ...all), true);
+    const f = frame(svg, rows, sc, v => Math.round(v * 100) + "%");
+    let s = f.s;
+    ls.forEach(l => {
+      if (l.lo) {
+        const seg = []; let cur = [];
+        rows.forEach((r, j) => { const a = l.lo(r), b = l.hi(r); if (a == null) { if (cur.length) seg.push(cur); cur = []; } else cur.push([f.x(j), f.y(a), f.y(b)]); });
+        if (cur.length) seg.push(cur);
+        seg.forEach(c => { s += `<path d="M${c.map(p => p[0] + "," + p[2]).join("L")}L${c.slice().reverse().map(p => p[0] + "," + p[1]).join("L")}Z" fill="var(${l.col})" opacity=".12"/>`; });
+      }
+      let d = "", pen = false;
+      rows.forEach((r, j) => { const v = l.v(r); if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + f.x(j) + "," + f.y(v); pen = true; });
+      s += `<path d="${d}" fill="none" stroke="var(${l.col})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const lj = rows.map(l.v).map((v, j) => v == null ? -1 : j).filter(j => j >= 0).pop();
+      if (lj != null) s += `<circle cx="${f.x(lj)}" cy="${f.y(l.v(rows[lj]))}" r="4.5" fill="${rows[lj].partial ? "var(--bg)" : `var(${l.col})`}" stroke="var(${l.col})" stroke-width="2"/>`;
+    });
+    if (ls.ref != null) { const yy = f.y(ls.ref); s += `<line x1="${f.m.l}" x2="${f.W - f.m.r}" y1="${yy}" y2="${yy}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/>`; }
+    svg.innerHTML = s + marker(f, rows);
+    hover(svg, f, rows, tipHtml);
+  }
+
+  // ---------- horizontal bars
+  function hbars(el, rows, opts) {
+    const mx = opts.max || Math.max(...rows.map(r => opts.pct ? (r.hi ?? r.p ?? 0) : (r.rate ?? 0)), 1e-9) * 1.08;
+    const W = v => Math.max(0, Math.min(100, v / mx * 100));
+    el.innerHTML = rows.map(r => {
+      if (r.grp) return `<div class="grp">${esc(r.grp)}</div>`;
+      const v = opts.pct ? r.p : r.rate;
+      const ci = opts.pct && r.lo != null ? `<span class="ci" style="left:${W(r.lo)}%;width:${W(r.hi) - W(r.lo)}%"></span>` : "";
+      const ref = opts.ref != null ? `<span class="ref" style="left:${W(opts.ref)}%"></span>` : "";
+      return `<div class="row" data-t="${esc(opts.tip(r))}"><span>${esc(r.name)}</span><span class="trk">${v != null ? `<span class="bar" style="width:${W(v)}%"></span>` : ""}${ci}${ref}</span><span class="v">${v == null ? "–" : opts.fmt(v)}</span></div>`;
+    }).join("");
+    el.querySelectorAll(".row").forEach(row => { row.onpointermove = e => showTip(e, esc(row.dataset.t)); row.onpointerleave = hideTip; });
+  }
+
+  // ---------- plain words
+  const isBetter = x => x.better && 1 - x.p >= 1 - C.ALPHA;
+  const state = (sg, k) => { const x = sg.find(s => s.key === k); return !x ? null : x.level !== "ok" ? x.level : isBetter(x) ? "better" : "same"; };
+  const flagged = st => st === "act" || st === "watch";
+  const strength = (st, clear, soft) => st === "act" ? " " + clear : st === "watch" ? " " + soft : "";
+  function statusLine(w, sg, lv) {
+    const R = w.recent, L = w.last, o = [lvl(lv)];
+    if (!R.n && !L.n) { o.push("<span>No tests in the last 13 weeks</span>"); return o.join(""); }
+    ["vol", "pos", "same"].forEach(k => { const st = state(sg, k); if (!st) return; o.push(flagged(st) ? `<b>${SHORT[k][0]}</b>` : `<span>${SHORT[k][st === "better" ? 1 : 2]}</span>`); });
+    if (flagged(state(sg, "sil"))) o.push("<b>Analyser quiet</b>");
+    o.push(R.untr ? `<b>${num(R.untr)} positive ${R.untr === 1 ? "person" : "people"} to follow up</b>` : R.pos ? "<span>No one waiting on treatment</span>" : "");
+    return o.join("");
+  }
+  // One plain summary per topic: {big, text}. Used on the topic page and on the overview card.
+  function words(w, sg) {
+    const R = w.recent, P = w.prev, L = w.last, o = {};
+    const sv = state(sg, "vol"), sp = state(sg, "pos"), ss = state(sg, "same"), su = state(sg, "untr");
+    o.testing = { big: num(R.n), text: (!R.n && !L.n) ? "No tests in the last 13 weeks or in the same weeks last year."
+      : (flagged(sv) ? `Fewer than in the same weeks last year (${num(L.n)}).${strength(sv, "This is a clear drop. Check whether people are being missed.", "This may be a real drop. Look again next month.")}`
+        : sv === "better" ? `More than in the same weeks last year (${num(L.n)}).`
+        : `No real change from the same weeks last year (${num(L.n)}).`)
+        + (R.n && sel.ty == null ? ` ${pct(R.nP / R.n)} were point-of-care tests.` : "") };
+    const pp = ratio(R.pos, R.res), pv = ratio(P.pos, P.res);
+    o.positive = { big: pct(pp), text: pp == null ? "No test results in the last 13 weeks."
+      : (pp >= 0.05 && pp <= 0.95 ? `About ${Math.round(pp * 10)} in every 10 swabs.` : "")
+        + (pv == null ? "" : flagged(sp) ? ` Up from ${pct(pv)} over the year before.${strength(sp, "This is a clear rise.", "This may be a real rise. Look again next month.")}`
+          : sp === "better" ? ` Down from ${pct(pv)} over the year before.`
+          : ` No real change from the year before (${pct(pv)}).`) };
+    const ts = ratio(R.same, R.pos), tv = ratio(P.same, P.pos);
+    let tt = ts == null ? "No positive results in the last 13 weeks." : (tv == null ? "" : flagged(ss) ? `Down from ${pct(tv)} over the year before.${strength(ss, "This is a clear slow-down.", "This may be a real slow-down. Look again next month.")}`
+      : ss === "better" ? `Up from ${pct(tv)} over the year before. This is a real improvement.`
+      : `No real change from the year before (${pct(tv)}).`);
+    if (R.posP && R.posL) tt += ` With a point-of-care test: ${pct(R.sameP / R.posP)}. With lab culture: ${pct(R.sameL / R.posL)}.`;
+    o.treatment = { big: pct(ts), text: tt.trim(),
+      extra: R.nP && R.nL ? `A point-of-care result takes about ${C.median(R.tatP).toFixed(1)} hours. A lab culture result takes about ${Math.round(C.median(R.tatL))} hours.` : R.nP ? `A point-of-care result takes about ${C.median(R.tatP).toFixed(1)} hours.` : R.nL ? `A lab culture result takes about ${Math.round(C.median(R.tatL))} hours.` : "" };
+    o["follow-up"] = { big: num(R.untr), text: !R.pos ? "No positive results in the last 13 weeks."
+      : R.untr ? `Out of ${num(R.pos)} positive people. Each one needs a check.${strength(su, "This is clearly more than usual.", "This may be more than usual. Look again next month.")}`
+      : `All ${num(R.pos)} positive people have a treatment recorded.` };
+    return o;
+  }
+
+  // ---------- render
+  let netKey = null, net = null, commAll = false;
+  $("#comm-all").onclick = () => { commAll = !commAll; render(); };
+  function render() {
+    const k = [sel.ty, sel.ag, sel.dx].join("|");
+    if (k !== netKey) { net = C.network(sel); netKey = k; }
+    const idx = C.select(sel), rows = C.series(idx, sel.g), w = C.windows(idx);
+    let sg;
+    if (sel.c != null) sg = net.rows[sel.c].s; else { sg = C.signals(w, null); C.own(sg); }
+    const lv = C.urgency(sg), all = C.agg(); idx.forEach(i => C.add(all, i));
+    const R = w.recent, dd = w.dates, tx = words(w, sg);
+
+    $("#where").textContent = placeName();
+    $("#sub").textContent = `${subset() ? subset() + " · " : ""}last 13 weeks: ${fdate(dd.rStart)} to ${fdate(dd.rEnd)}`;
+    $("#status").innerHTML = statusLine(w, sg, lv);
+    const partial = rows.length && rows[rows.length - 1].partial;
+    $("#foot").textContent = `Charts cover ${fdate(T.d[0])} to ${fdate(D.asOf)}.${partial ? ` * = ${sel.g === "Q" ? "quarter" : "month"} not finished.` : ""} Hover a chart for exact numbers. Synthetic data, not real patients.`;
+
+    // communities (needed by the overview card and the communities page)
+    const cs = net.rows.map(r => Object.assign({ c: D.communities[r.i] }, r)).filter(x => sel.r == null || x.c.r === sel.r);
+    const rank = { act: 0, watch: 1, ok: 2 };
+    cs.sort((a, b) => rank[a.lv] - rank[b.lv] || (b.w.recent.untr - a.w.recent.untr) || ((a.s[0]?.pv ?? 1) - (b.s[0]?.pv ?? 1)) || a.c.name.localeCompare(b.c.name));
+    const nAct = cs.filter(x => x.lv === "act").length, nWatch = cs.filter(x => x.lv === "watch").length, flaggedCs = cs.filter(x => x.lv !== "ok");
+    const commBig = `${flaggedCs.length} of ${cs.length}`;
+    const commText = !flaggedCs.length ? "Nothing stands out in any community." : (nAct ? `${nAct} ${nAct === 1 ? "needs" : "need"} action now.` : "None needs urgent action.") + (nWatch ? ` ${nWatch} to watch: a change that may be real.` : "");
+
+    // topic pages: big number + plain words
+    ["testing", "positive", "treatment", "follow-up"].forEach(p => { $("#big-" + p).textContent = tx[p].big; $("#say-" + p).innerHTML = `<p>${esc(tx[p].text)}</p>`; });
+    if (tx.treatment.extra) $("#say-treatment").innerHTML += `<p>${esc(tx.treatment.extra)}</p>`;
+    if (sel.c == null && R.untr) { const topU = cs.filter(x => x.w.recent.untr).sort((a, b) => b.w.recent.untr - a.w.recent.untr).slice(0, 3); $("#say-follow-up").innerHTML += `<p>Most are in: ${topU.map(x => `${esc(x.c.name)} (${num(x.w.recent.untr)})`).join(", ")}.</p>`; }
+    if (sel.c != null) {
+      const z = C.silence(sel.c), cm = D.communities[sel.c];
+      $("#say-testing").innerHTML += !cm.start ? "<p>This community uses lab culture only.</p>" : z && z.pChance != null ? `<p>The analyser last sent a result on ${fdate(z.last)}.${flagged(state(sg, "sil")) ? " That is a longer gap than usual for this clinic. Check the analyser." : ""}</p>` : "";
+    }
+    $("#big-communities").textContent = commBig; $("#say-communities").innerHTML = `<p>${esc(commText)}</p>`;
+
+    // overview cards
+    const chip = key => { const st = state(sg, key); return flagged(st) ? lvl(st) : ""; };
+    const card = (href, label, big, unit, text, flag) => `<a class="card" href="#${href}"><span class="lab">${label}${flag || ""}</span><b>${esc(big)}</b><span class="unit">${unit}</span><span class="txt">${esc(text)}</span><span class="go">Open ${label.toLowerCase()}</span></a>`;
+    $("#ov-note").textContent = `${placeName()} in the last 13 weeks. Choose a card, or use the menu, to see the chart.`;
+    $("#cards").innerHTML = [
+      card("testing", "Testing", tx.testing.big, "tests", tx.testing.text, chip("vol")),
+      card("positive", "Positive results", tx.positive.big, "of swabs found Strep A", tx.positive.text, chip("pos")),
+      card("treatment", "Treatment", tx.treatment.big, "of positive people treated the same day", tx.treatment.text, chip("same")),
+      card("follow-up", "Follow-up", tx["follow-up"].big, "positive people with no treatment recorded", tx["follow-up"].text, chip("untr")),
+      card("communities", "Communities", commBig, "communities to look at", commText, ""),
+    ].join("");
+
+    // communities table
+    $("#comm-all").textContent = commAll ? "Show only communities to look at" : `Show all ${cs.length} communities`;
+    const list = commAll ? cs : flaggedCs;
+    $("#comm-table tbody").innerHTML = list.length ? list.map(x => {
+      const r = x.w.recent, why = x.s.filter(s => s.level !== "ok").map(s => `${WHY[s.key]} (${sure(s.p)})`).join("; ");
+      return `<tr tabindex="0" data-i="${x.i}"><td><b>${esc(x.c.name)}</b><span class="why">${esc(D.regions[x.c.r].name)}</span></td><td>${lvl(x.lv)}${why ? `<span class="why">${esc(why)}</span>` : ""}</td><td class="n">${num(r.n)}</td><td class="n wide">${pct(ratio(r.pos, r.res))}</td><td class="n wide">${pct(ratio(r.same, r.pos))}</td><td class="n">${r.untr ? `<b>${num(r.untr)}</b>` : "0"}</td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="muted">No community stands out.</td></tr>`;
+    $("#comm-table tbody").querySelectorAll("tr[data-i]").forEach(tr => { const pick = () => { sel.c = +tr.dataset.i; sel.r = D.communities[sel.c].r; $("#f-r").value = sel.r; fillCommunities(); moreLabel(); if (page === "overview") render(); else location.hash = "overview"; }; tr.onclick = pick; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }; });
+
+    // symptoms
+    const bit = j => i => (T.sy[i] >> j) & 1;
+    const symRows = C.groupRate(idx, [
+      { name: "Skin sores", test: i => T.ss[i] === 1 }, { name: "No skin sores", test: i => T.ss[i] === 0 },
+      ...D.dx.map((d, j) => ({ name: d.replace("GAS ", "").replace(/^./, ch => ch.toUpperCase()), test: i => T.dx[i] === j })),
+      ...D.symptoms.map((s, j) => ({ name: s, test: bit(j) })), { name: "None of these", test: i => T.sy[i] === 0 }]);
+    const overall = ratio(all.pos, all.res);
+    const grouped = [{ grp: "Skin" }, symRows[0], symRows[1], { grp: "Diagnosis at the visit" }, ...symRows.slice(2, 2 + D.dx.length), { grp: "Other symptoms" }, ...symRows.slice(2 + D.dx.length)];
+    hbars($("#hb-sym"), grouped, { pct: true, max: 1, ref: overall, fmt: v => pct(v), tip: r => `${r.name}: ${pct(r.p, 1)} positive (${num(r.k)} of ${num(r.n)}), likely range ${pct(r.lo)}–${pct(r.hi)}` });
+    const valid = symRows.filter(r => r.n), say = [];
+    const higher = valid.filter(r => r.lo > overall).sort((a, b) => b.p - a.p), lower = valid.filter(r => r.hi < overall).sort((a, b) => a.p - b.p), same = valid.filter(r => r.lo <= overall && r.hi >= overall);
+    const names = rs => rs.map(r => `${esc(r.name.toLowerCase())} (${pct(r.p)})`).join(", ");
+    $("#big-symptoms").textContent = pct(overall);
+    if (overall == null) say.push("<p>No tests with a result in this selection.</p>");
+    else {
+      if (higher.length) say.push(`<p><b>More likely to be positive:</b> ${names(higher)}.</p>`);
+      if (lower.length) say.push(`<p><b>Less likely:</b> ${names(lower)}.</p>`);
+      if (same.length) say.push(`<p><b>Makes no difference:</b> ${same.map(r => esc(r.name.toLowerCase())).join(", ")}.</p>`);
+    }
+    $("#say-sym").innerHTML = say.join("");
+
+    // age groups
+    const regs = sel.r != null ? [sel.r] : D.regions.map((_, i) => i);
+    const ageSel = Object.assign({}, sel, { ag: null }), ageIdx = C.select(ageSel);
+    const ap = C.groupRate(ageIdx, D.bands.map((b, j) => ({ name: b, test: i => T.ag[i] === j })));
+    const cov = C.coverage(regs, C.select(Object.assign({}, ageSel, { c: null })));
+    const arf = C.arfRates(regs);
+    const allAge = C.agg(); ageIdx.forEach(i => C.add(allAge, i));
+    hbars($("#hb-age-pos"), ap, { pct: true, max: Math.min(1, Math.ceil(Math.max(...ap.map(r => r.hi ?? 0)) * 10) / 10) || 1, ref: ratio(allAge.pos, allAge.res), fmt: v => pct(v), tip: r => `Age ${r.name}: ${pct(r.p, 1)} positive (${num(r.k)} of ${num(r.n)}), likely range ${pct(r.lo)}–${pct(r.hi)}` });
+    hbars($("#hb-age-cov"), cov, { fmt: v => v.toFixed(1), tip: r => `Age ${r.name}: ${num(r.n)} tests over ${num(r.py)} person-years` });
+    hbars($("#hb-age-arf"), arf, { fmt: v => v.toFixed(0), tip: r => `Age ${r.name}: ${num(r.n)} rheumatic fever episodes over ${num(r.py)} person-years` });
+    const regTxt = sel.r != null ? D.regions[sel.r].name : "the 12 trial regions";
+    $("#age-note").textContent = `Rates use the Aboriginal and Torres Strait Islander population of ${regTxt}${sel.c != null ? " (population by age is only known by region)" : ""}. Rheumatic fever: register, ${D.arf.years[0]}–${D.arf.years[1]}.`;
+    const a = [], okP = ap.filter(r => r.n), okC = cov.filter(r => r.rate != null), okA = arf.filter(r => r.rate != null && r.n);
+    if (okP.length) {
+      const flat = Math.max(...okP.map(r => r.lo)) < Math.min(...okP.map(r => r.hi)), hiP = okP.reduce((m, r) => r.p > m.p ? r : m), loP = okP.reduce((m, r) => r.p < m.p ? r : m);
+      a.push(flat ? `<p><b>Positive results:</b> about the same at every age (${pct(loP.p)} to ${pct(hiP.p)}).</p>` : `<p><b>Positive results:</b> highest at age ${esc(hiP.name)} (${pct(hiP.p)}), lowest at ${esc(loP.name)} (${pct(loP.p)}).</p>`);
+    }
+    if (okC.length) { const hiC = okC.reduce((m, r) => r.rate > m.rate ? r : m), loC = okC.reduce((m, r) => r.rate < m.rate ? r : m); a.push(`<p><b>Most tested:</b> age ${esc(hiC.name)}. Least tested: age ${esc(loC.name)}.</p>`); }
+    if (okA.length) {
+      const byA = okA.slice().sort((x, y) => y.rate - x.rate), top = byA[0], second = byA[1];
+      a.push(`<p><b>Most rheumatic fever:</b> age ${esc(top.name)}.</p>`);
+      if (second && okC.length) { const hiC = okC.reduce((m, r) => r.rate > m.rate ? r : m), c2 = cov.find(r => r.name === second.name); if (c2 && c2.rate != null && second.name !== hiC.name) a.push(`<p><b>Gap to look at:</b> age ${esc(second.name)} also has a lot of rheumatic fever, but is tested much less (${c2.rate.toFixed(0)} tests per 1,000 people a year, against ${hiC.rate.toFixed(0)} at age ${esc(hiC.name)}).</p>`); }
+    }
+    $("#say-age").innerHTML = a.join("");
+
+    // data table
+    $("#nums thead").innerHTML = `<tr><th>${sel.g === "Q" ? "Quarter" : "Month"}</th><th class="n">Tests</th><th class="n">Point-of-care</th><th class="n">Lab culture</th><th class="n">Positive</th><th class="n">Likely range</th><th class="n">Positive people</th><th class="n">Same day</th><th class="n">No treatment</th><th class="n">No result</th></tr>`;
+    $("#nums tbody").innerHTML = rows.map(r => { const c = C.wilson(r.pos, r.res); return `<tr><td>${esc(plabel(r.key))}${r.partial ? "*" : ""}</td><td class="n">${num(r.n)}</td><td class="n">${num(r.nP)}</td><td class="n">${num(r.nL)}</td><td class="n">${pct(ratio(r.pos, r.res), 1)}</td><td class="n">${r.res ? pct(c[0]) + "–" + pct(c[1]) : "–"}</td><td class="n">${num(r.pos)}</td><td class="n">${pct(ratio(r.same, r.pos))}</td><td class="n">${num(r.untr)}</td><td class="n">${num(r.unres)}</td></tr>`; }).join("");
+
+    // about: text that depends on the current checks
+    const A = Math.round(C.ALPHA * 100);
+    $("#def-win").textContent = `${fdate(dd.rStart)} to ${fdate(dd.rEnd)}, the latest ${C.WINDOW_DAYS} days in the data.`;
+    $("#def-urg").innerHTML = `Five checks per community: fewer tests, more positives, slower treatment, more untreated positives, analyser quiet. ${lvl("watch")} unusual for that community (under ${A}% likely by chance). ${lvl("act")} still unusual after allowing for all ${num(net.m)} checks across ${D.communities.length} communities, about ${Math.round(net.m * C.ALPHA)} of which would look unusual by chance (Benjamini–Hochberg, ${A}%). ${lvl("ok")} otherwise. "95% sure" in the communities list is a Bayesian probability (Jeffreys prior).`;
+    const med = xs => { const s = xs.slice().sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
+    const nR = med(net.rows.map(r => r.w.recent.res)), nP = med(net.rows.map(r => r.w.prev.res));
+    const tot = net.rows.reduce((s, r) => [s[0] + r.w.prev.pos, s[1] + r.w.prev.res], [0, 0]);
+    if (nR && nP && tot[1]) {
+      const dz = C.detectable(nR, nP, tot[0] / tot[1], net.m);
+      $("#limit").textContent = `A typical community has about ${nR} results in 13 weeks. Positive results would have to jump from ${pct(tot[0] / tot[1])} to about ${pct(dz.watch)} to show as Watch${dz.act != null ? ` (${pct(dz.act)} for Act now)` : ""}. For early warning on positive results, look at a region or all communities.`;
+    } else $("#limit").textContent = "Too few tests in this selection to rate communities.";
+
+    // size, then draw the one chart on this page
+    fit();
+    if (page === "testing") columns($("#ch-tests"), rows, [{ v: r => r.nP, col: "--a" }, { v: r => r.nL, col: "--b" }], r => `${num(r.n)} tests<br>Point-of-care ${num(r.nP)} · lab culture ${num(r.nL)}`);
+    if (page === "positive") {
+      const posL = Object.assign([{ v: r => ratio(r.pos, r.res), lo: r => C.wilson(r.pos, r.res)[0], hi: r => C.wilson(r.pos, r.res)[1], col: "--a" }], { ref: ratio(all.pos, all.res) });
+      lines($("#ch-pos"), rows, posL, r => { const c = C.wilson(r.pos, r.res); return r.res ? `${pct(r.pos / r.res, 1)} positive (${num(r.pos)} of ${num(r.res)})<br>Likely range ${pct(c[0])}–${pct(c[1])}<br>Whole period: ${pct(ratio(all.pos, all.res), 1)}` : "No tests with a result"; });
+    }
+    if (page === "treatment") lines($("#ch-same"), rows, [{ v: r => ratio(r.sameP, r.posP), col: "--a" }, { v: r => ratio(r.sameL, r.posL), col: "--b" }],
+      r => `Point-of-care: ${r.posP ? `${pct(r.sameP / r.posP)} (${num(r.sameP)} of ${num(r.posP)})` : "no positives"}<br>Lab culture: ${r.posL ? `${pct(r.sameL / r.posL)} (${num(r.sameL)} of ${num(r.posL)})` : "no positives"}`);
+    if (page === "follow-up") columns($("#ch-untr"), rows, [{ v: r => r.untr, col: "--a" }], r => `${num(r.untr)} of ${num(r.pos)} positive people with no treatment recorded`);
+  }
+
+  $("#dq").innerHTML = D.quality.map(q => `<li><b>${num(q.n)}</b> ${esc(q.what)}. <span class="muted">${esc(q.effect)}</span></li>`).join("");
+  moreLabel(); route();
+  addEventListener("hashchange", route);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+}
+</script>
+</body>
+</html>
