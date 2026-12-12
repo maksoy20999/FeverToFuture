@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--ink2:light-dark(#55657a,#9fb0c4);--card:light-dark(#f5f7f9,#102236);--grid:light-dark(#e3e9ef,#22354a);--axis:light-dark(#b9c4cf,#3b4f66);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--ink2:light-dark(#55657a,#9fb0c4);--card:light-dark(#f5f7f9,#102236);--grid:light-dark(#e3e9ef,#22354a);--axis:light-dark(#b9c4cf,#3b4f66);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--side:light-dark(#22364f,#102236);--sidetx:light-dark(#eef3f8,#e8eef5);--sidemuted:light-dark(#a9b8c8,#9fb0c4);--sidehover:light-dark(#2e4563,#22354a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -19,14 +19,15 @@ p{margin:.4em 0}
 select,button{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:8px;min-height:40px;padding:6px 10px}
 button{cursor:pointer}
 select:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#side a:focus-visible{outline-color:var(--sidetx)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
-#side{background:var(--card);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+#side{background:var(--side);color:var(--sidetx);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
 #side .brand{font:600 20px/1.2 Outfit,Inter,sans-serif;padding:0 10px 10px}
-#side .grp{font-size:13px;color:var(--ink2);padding:12px 10px 3px}
-#side a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
-#side a:hover{background:var(--grid)}
-#side a[aria-current=page]{background:var(--ink);color:var(--bg);font-weight:600}
+#side .grp{font-size:13px;color:var(--sidemuted);padding:12px 10px 3px}
+#side a{display:block;padding:8px 10px;border-radius:8px;color:var(--sidetx);text-decoration:none;font-size:15px}
+#side a:hover{background:var(--sidehover)}
+#side a[aria-current=page]{background:var(--sidetx);color:var(--side);font-weight:600}
 main{padding:14px max(2.2vw,16px) 10px;max-width:1240px;width:100%}
 @media(max-width:819px){#app{display:block}#side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:4px;border-bottom:1px solid var(--grid)}#side .grp{display:none}#side .brand{padding:0 8px 0 4px;font-size:16px;flex:none}#side a{flex:none;white-space:nowrap}}
 </style>
