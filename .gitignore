@@ -1,0 +1,4 @@
+# Challenge data is not stored here: copy the CSVs and the HL7 file into data/
+data/*
+!data/.gitkeep
+__pycache__/
